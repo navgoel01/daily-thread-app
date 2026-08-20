@@ -532,6 +532,21 @@ let loaded = false;
 let editingId = null;
 let composerMood = '';
 
+// Draft state for the composer — kept separate from `entries` so that
+// re-renders triggered by things like tapping a mood chip or typing in
+// search don't wipe out text you haven't saved yet.
+let draftText = '';
+let draftTitle = '';
+let draftCategory = CATEGORIES[0].id;
+let draftSource = '';
+
+function resetDraft(){
+  draftText = '';
+  draftTitle = '';
+  draftCategory = CATEGORIES[0].id;
+  draftSource = '';
+}
+
 function wrapSelection(textarea, before, after){
   const start = textarea.selectionStart;
   const end = textarea.selectionEnd;
@@ -659,6 +674,10 @@ function startEdit(id){
   const e = entries.find(e => e.id === id);
   composerMood = e ? e.mood : '';
   activeMoodFilter = composerMood || 'all';
+  draftText = e ? e.text : '';
+  draftTitle = e ? e.title : '';
+  draftCategory = e ? e.category : CATEGORIES[0].id;
+  draftSource = e ? e.source : '';
   render();
   const ta = document.getElementById('entry-text');
   if(ta) ta.focus();
@@ -667,6 +686,7 @@ function startEdit(id){
 function cancelEdit(){
   editingId = null;
   composerMood = '';
+  resetDraft();
   render();
 }
 
@@ -778,17 +798,17 @@ function render(){
 
     <div class="composer">
       ${editingId ? `<div class="editing-flag">✎ editing entry</div>` : ''}
-      <input type="text" class="title-input" id="entry-title" placeholder="Give today a title (optional)" value="${editingId ? escapeHtml(editingEntry?.title || '') : ''}">
+      <input type="text" class="title-input" id="entry-title" placeholder="Give today a title (optional)" value="${escapeHtml(draftTitle)}">
       <div class="format-row">
         <button type="button" class="fmt-btn b" id="fmt-bold" title="Bold">B</button>
         <button type="button" class="fmt-btn i" id="fmt-italic" title="Italic">I</button>
         <button type="button" class="fmt-btn h" id="fmt-highlight" title="Highlight">H</button>
       </div>
-      <textarea id="entry-text" placeholder="Write whatever's on your mind…">${editingId ? escapeHtml(editingEntry?.text || '') : ''}</textarea>
+      <textarea id="entry-text" placeholder="Write whatever's on your mind…">${escapeHtml(draftText)}</textarea>
       <div class="composer-row">
         ${moodHintHtml}
-        <select id="entry-category">${CATEGORIES.map(c => `<option value="${c.id}" ${editingId && editingEntry?.category===c.id ? 'selected':''}>${c.label}</option>`).join('')}</select>
-        <input type="text" class="source" id="entry-source" placeholder="source (optional) — book, podcast, person…" value="${editingId ? escapeHtml(editingEntry?.source || '') : ''}">
+        <select id="entry-category">${CATEGORIES.map(c => `<option value="${c.id}" ${draftCategory===c.id ? 'selected':''}>${c.label}</option>`).join('')}</select>
+        <input type="text" class="source" id="entry-source" placeholder="source (optional) — book, podcast, person…" value="${escapeHtml(draftSource)}">
         ${editingId ? `<button class="cancel-btn" id="cancel-btn">Cancel</button>` : ''}
         <button class="add-btn" id="add-btn">${editingId ? 'Save changes' : 'Add entry'}</button>
       </div>
@@ -824,7 +844,14 @@ function render(){
     } else {
       addEntry(text, composerMood, category, title, source);
     }
+    resetDraft();
+    render();
   };
+
+  document.getElementById('entry-text').oninput = (e) => { draftText = e.target.value; };
+  document.getElementById('entry-title').oninput = (e) => { draftTitle = e.target.value; };
+  document.getElementById('entry-source').oninput = (e) => { draftSource = e.target.value; };
+  document.getElementById('entry-category').onchange = (e) => { draftCategory = e.target.value; };
 
   const cancelBtn = document.getElementById('cancel-btn');
   if(cancelBtn) cancelBtn.onclick = cancelEdit;
