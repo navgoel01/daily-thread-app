@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Daily Thread</title>
+<meta name="description" content="A private daily journal — mood, category, and source, kept in one place.">
+<meta name="theme-color" content="#EFE7D8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Daily Thread">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --paper: #EFE7D8;
+  --paper-deep: #E6DCC7;
+  --card: #F8F3E8;
+  --line: #C9BCA0;
+  --ink: #2B2620;
+  --ink-soft: #6b6153;
+  --gold: #AD7F26;
+  --gold-soft: #E3D3AC;
+  --maroon: #7A2E2E;
+  --maroon-soft: #EAD6D3;
+  --teal: #2F4858;
+  --teal-soft: #D6E1E3;
+  --sage: #55693A;
+  --sage-soft: #DEE3CE;
+  --plum: #6b3f7a;
+  --plum-soft: #E9DCEF;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--paper);
+  background-image:
+    repeating-linear-gradient(transparent, transparent 41px, var(--line) 42px);
+  color:var(--ink);
+  font-family:'Source Sans 3', sans-serif;
+  min-height:100vh;
+}
+.wrap{
+  max-width:760px;
+  margin:0 auto;
+  padding:28px 20px 80px;
+  position:relative;
+}
+.wrap::before{
+  content:'';
+  position:absolute;
+  top:0; bottom:0; left:44px;
+  width:2px;
+  background:linear-gradient(var(--maroon-soft), var(--maroon) 4%, var(--maroon) 96%, var(--maroon-soft));
+  opacity:.35;
+}
+header{
+  padding-left:60px;
+  margin-bottom:22px;
+  position:relative;
+}
+.stamp{
+  position:absolute;
+  left:-4px;
+  top:6px;
+  width:78px;
+  height:78px;
+  border:2.5px solid var(--maroon);
+  border-radius:50%;
+  transform:rotate(-9deg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  color:var(--maroon);
+  opacity:.85;
+  font-family:'JetBrains Mono', monospace;
+}
+.stamp .d{font-size:20px;font-weight:600;line-height:1;}
+.stamp .m{font-size:8px;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;}
+h1{
+  font-family:'Fraunces', serif;
+  font-weight:600;
+  font-size:34px;
+  margin:0 0 2px;
+  letter-spacing:-.01em;
+}
+.subtitle{
+  color:var(--ink-soft);
+  font-size:14.5px;
+  font-style:italic;
+  font-family:'Fraunces', serif;
+}
+.streak-line{
+  padding-left:60px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:11.5px;
+  color:var(--gold);
+  letter-spacing:.03em;
+  margin-bottom:20px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.streak-line .beads{
+  display:flex;
+  gap:3px;
+}
+.streak-line .bead{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--gold-soft);
+}
+.streak-line .bead.on{background:var(--gold);}
+
+/* composer */
+.composer{
+  margin-left:60px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:16px 16px 14px;
+  box-shadow:0 1px 0 var(--line), 0 2px 8px rgba(43,38,32,0.06);
+  margin-bottom:26px;
+}
+.title-input{
+  width:100%;
+  border:none;
+  border-bottom:1px dashed var(--line);
+  background:transparent;
+  font-family:'Fraunces', serif;
+  font-weight:600;
+  font-size:17px;
+  color:var(--ink);
+  outline:none;
+  padding:2px 2px 8px;
+  margin-bottom:8px;
+}
+.title-input::placeholder{color:#a89d89;font-weight:400;font-style:italic;}
+textarea{
+  width:100%;
+  border:none;
+  background:transparent;
+  resize:vertical;
+  min-height:74px;
+  font-family:'Source Sans 3', sans-serif;
+  font-size:15.5px;
+  color:var(--ink);
+  outline:none;
+  line-height:1.6;
+}
+textarea::placeholder{color:#a89d89;font-style:italic;}
+.format-row{
+  display:flex;
+  gap:4px;
+  margin-bottom:8px;
+}
+.fmt-btn{
+  width:28px;
+  height:26px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink-soft);
+  border-radius:2px;
+  cursor:pointer;
+  font-size:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+}
+.fmt-btn:hover{color:var(--ink);border-color:var(--ink-soft);}
+.fmt-btn.b{font-weight:700;font-family:'Source Sans 3',sans-serif;}
+.fmt-btn.i{font-style:italic;font-family:'Fraunces',serif;}
+.fmt-btn.h{background:var(--gold-soft);color:#7a5a10;border-color:var(--gold-soft);}
+.fmt-btn.h:hover{color:#7a5a10;}
+.composer-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-top:10px;
+  border-top:1px dashed var(--line);
+  padding-top:10px;
+}
+.mood-hint{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  color:var(--ink-soft);
+  letter-spacing:.02em;
+}
+.mood-hint .em{ font-size:14px; margin-right:3px; }
+.cancel-btn{
+  font-family:'JetBrains Mono', monospace;
+  font-size:12px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  background:transparent;
+  color:var(--ink-soft);
+  border:1px solid var(--line);
+  padding:8px 14px;
+  border-radius:2px;
+  cursor:pointer;
+}
+.editing-flag{
+  font-family:'JetBrains Mono', monospace;
+  font-size:10.5px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--maroon);
+  margin-bottom:6px;
+}
+select, input[type=text]{
+  font-family:'JetBrains Mono', monospace;
+  font-size:12px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink);
+  padding:6px 8px;
+  border-radius:2px;
+  outline:none;
+}
+input[type=text].source{
+  flex:1;
+  min-width:140px;
+  font-family:'Source Sans 3', sans-serif;
+  font-size:13px;
+}
+.add-btn{
+  margin-left:auto;
+  font-family:'JetBrains Mono', monospace;
+  font-size:12px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  background:var(--ink);
+  color:var(--paper);
+  border:none;
+  padding:8px 16px;
+  border-radius:2px;
+  cursor:pointer;
+  transition:opacity .15s;
+}
+.add-btn:hover{opacity:.85;}
+.add-btn:disabled{opacity:.35;cursor:default;}
+
+/* toolbar */
+.toolbar-group{
+  margin-left:60px;
+  margin-bottom:10px;
+}
+.toolbar-group:last-of-type{ margin-bottom:22px; }
+.toolbar-label{
+  font-family:'JetBrains Mono', monospace;
+  font-size:10px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+.toolbar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.chip-filter{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  padding:5px 10px;
+  border-radius:20px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink-soft);
+  cursor:pointer;
+}
+.chip-filter.active{
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+.search-box{
+  margin-left:60px;
+  margin-bottom:22px;
+}
+.search-box input{
+  width:100%;
+  font-family:'Source Sans 3', sans-serif;
+  font-size:14px;
+  padding:9px 12px;
+}
+
+/* day groups */
+.day-group{margin-bottom:8px;}
+.day-label{
+  padding-left:60px;
+  font-family:'JetBrains Mono', monospace;
+  font-size:12px;
+  color:var(--maroon);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  margin:26px 0 10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.day-label::after{
+  content:'';
+  flex:1;
+  height:1px;
+  background:var(--line);
+}
+
+.entry{
+  margin-left:60px;
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:12px 14px;
+  margin-bottom:10px;
+  box-shadow:0 1px 0 var(--line);
+}
+.entry::before{
+  content:'';
+  position:absolute;
+  left:-22px;
+  top:18px;
+  width:12px;
+  height:2px;
+  background:var(--line);
+}
+.entry-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+  flex-wrap:wrap;
+}
+.tag{
+  font-family:'JetBrains Mono', monospace;
+  font-size:10.5px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:2px 8px;
+  border-radius:20px;
+  font-weight:600;
+}
+.tag.reading{background:var(--teal-soft);color:var(--teal);}
+.tag.listening{background:var(--gold-soft);color:var(--gold);}
+.tag.markets{background:var(--sage-soft);color:var(--sage);}
+.tag.astrology{background:var(--maroon-soft);color:var(--maroon);}
+.tag.music{background:var(--plum-soft);color:var(--plum);}
+.tag.misc{background:#e6e0d3;color:var(--ink-soft);}
+
+.mood-tag{
+  font-size:14px;
+  line-height:1;
+}
+.entry-time{
+  font-family:'JetBrains Mono', monospace;
+  font-size:10.5px;
+  color:var(--ink-soft);
+}
+.entry-source{
+  font-family:'Fraunces', serif;
+  font-style:italic;
+  font-size:12.5px;
+  color:var(--ink-soft);
+  margin-left:auto;
+}
+.entry-heading{
+  font-family:'Fraunces', serif;
+  font-weight:600;
+  font-size:16px;
+  margin:0 0 4px;
+}
+.entry-text{
+  font-size:15px;
+  line-height:1.55;
+  white-space:pre-wrap;
+}
+.entry-text mark{
+  background:var(--gold-soft);
+  color:var(--ink);
+  padding:0 2px;
+  border-radius:2px;
+}
+.entry-actions{
+  position:absolute;
+  top:8px; right:8px;
+  display:flex;
+  gap:2px;
+  opacity:0;
+  transition:opacity .15s;
+}
+.entry:hover .entry-actions{opacity:1;}
+.del-btn, .edit-btn{
+  background:none;
+  border:none;
+  color:var(--line);
+  font-size:14px;
+  cursor:pointer;
+  line-height:1;
+  padding:2px 5px;
+}
+.del-btn:hover{color:var(--maroon);}
+.edit-btn:hover{color:var(--teal);}
+
+.empty{
+  margin-left:60px;
+  padding:30px 20px;
+  text-align:center;
+  color:var(--ink-soft);
+  font-family:'Fraunces', serif;
+  font-style:italic;
+  font-size:15px;
+  border:1px dashed var(--line);
+  border-radius:3px;
+}
+.loading{margin-left:60px;color:var(--ink-soft);font-size:13px;font-family:'JetBrains Mono',monospace;}
+
+.stats{
+  margin-left:60px;
+  margin-top:30px;
+  padding-top:14px;
+  border-top:1px dashed var(--line);
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  color:var(--ink-soft);
+  letter-spacing:.03em;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.export-btn{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--ink-soft);
+  padding:5px 10px;
+  border-radius:2px;
+  cursor:pointer;
+}
+.export-btn:hover{color:var(--ink);border-color:var(--ink-soft);}
+
+@media (max-width:520px){
+  .wrap{padding:20px 12px 60px;}
+  .wrap::before{left:34px;}
+  header, .streak-line, .composer, .toolbar-group, .search-box, .day-label, .entry, .empty, .stats{margin-left:46px;}
+  .stamp{width:62px;height:62px;left:-6px;top:2px;}
+  .stamp .d{font-size:16px;}
+  h1{font-size:27px;}
+  .entry::before{left:-16px;width:8px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="loading">loading your pages…</div>
+</div>
+
+<script>
+// Uses Claude's window.storage when this page runs inside a Claude.ai artifact.
+// Falls back to localStorage once the app is hosted on its own and installed
+// on a phone, so entries still persist there.
+const storage = (function(){
+  if (window.storage && typeof window.storage.get === 'function'){
+    return window.storage;
+  }
+  const PREFIX = 'daily-thread:';
+  return {
+    async get(key){
+      const raw = localStorage.getItem(PREFIX + key);
+      if(raw === null) throw new Error('not found: ' + key);
+      return { key, value: raw, shared: false };
+    },
+    async set(key, value){
+      localStorage.setItem(PREFIX + key, value);
+      return { key, value, shared: false };
+    },
+    async delete(key){
+      localStorage.removeItem(PREFIX + key);
+      return { key, deleted: true, shared: false };
+    },
+    async list(prefix){
+      const keys = Object.keys(localStorage)
+        .filter(k => k.startsWith(PREFIX + (prefix || '')))
+        .map(k => k.slice(PREFIX.length));
+      return { keys, shared: false };
+    }
+  };
+})();
+
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+
+const STORAGE_KEY = 'entries';
+const MOODS = [
+  {id:'calm', label:'Calm', emoji:'😌'},
+  {id:'happy', label:'Happy', emoji:'😄'},
+  {id:'neutral', label:'Neutral', emoji:'😐'},
+  {id:'frustrated', label:'Frustrated', emoji:'😤'},
+  {id:'tired', label:'Tired', emoji:'😴'},
+  {id:'low', label:'Low', emoji:'😔'},
+];
+const CATEGORIES = [
+  {id:'reading', label:'Reading'},
+  {id:'listening', label:'Listening'},
+  {id:'markets', label:'Markets'},
+  {id:'astrology', label:'Astrology'},
+  {id:'music', label:'Music'},
+  {id:'misc', label:'Misc'},
+];
+
+let entries = [];
+let activeCategoryFilter = 'all';
+let activeMoodFilter = 'all';
+let searchTerm = '';
+let loaded = false;
+let editingId = null;
+let composerMood = '';
+
+function wrapSelection(textarea, before, after){
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  const val = textarea.value;
+  const selected = val.slice(start, end) || 'text';
+  textarea.value = val.slice(0, start) + before + selected + after + val.slice(end);
+  textarea.focus();
+  textarea.selectionStart = start + before.length;
+  textarea.selectionEnd = start + before.length + selected.length;
+}
+
+function renderFormatted(text){
+  let html = escapeHtml(text);
+  html = html.replace(/==(.+?)==/g, '<mark>$1</mark>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/(^|[^*])\*(?!\*)(.+?)\*(?!\*)/g, '$1<em>$2</em>');
+  return html;
+}
+
+function uid(){ return 'e' + Date.now() + Math.random().toString(36).slice(2,8); }
+
+function fmtDayLabel(dateStr){
+  const d = new Date(dateStr + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const yesterday = new Date(today); yesterday.setDate(today.getDate()-1);
+  const dCompare = new Date(d); dCompare.setHours(0,0,0,0);
+  if(dCompare.getTime() === today.getTime()) return 'Today — ' + d.toLocaleDateString('en-IN', {month:'short', day:'numeric'});
+  if(dCompare.getTime() === yesterday.getTime()) return 'Yesterday — ' + d.toLocaleDateString('en-IN', {month:'short', day:'numeric'});
+  return d.toLocaleDateString('en-IN', {weekday:'long', month:'short', day:'numeric', year:'numeric'});
+}
+
+function fmtTime(iso){
+  return new Date(iso).toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+}
+
+function todayISO(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+const SEED_ENTRIES = [
+  {
+    id: 'seed1',
+    mood: 'calm',
+    category: 'misc',
+    title: 'Welcome',
+    source: '',
+    text: `This is your daily thread — a private page for whatever today held. Write freely below: **bold**, *italic*, and ==highlight== all work if you select text first.
+
+Pick a mood and a category, add a title or source if you like, and hit Add entry. Come back anytime — everything here stays only with you.`,
+  },
+];
+
+function seedIfEmpty(){
+  const now = new Date();
+  const iso = todayISO();
+  entries = SEED_ENTRIES.map((e, i) => ({
+    ...e,
+    date: iso,
+    createdAt: new Date(now.getTime() - (SEED_ENTRIES.length - i) * 60000).toISOString(),
+  }));
+}
+
+async function loadEntries(){
+  try{
+    const res = await storage.get(STORAGE_KEY);
+    entries = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    entries = [];
+  }
+  if(entries.length === 0){
+    seedIfEmpty();
+    await saveEntries();
+  }
+  loaded = true;
+  render();
+}
+
+async function saveEntries(){
+  try{
+    await storage.set(STORAGE_KEY, JSON.stringify(entries));
+  }catch(e){
+    console.error('save failed', e);
+  }
+}
+
+function addEntry(text, mood, category, title, source){
+  if(!text.trim()) return;
+  const now = new Date();
+  entries.unshift({
+    id: uid(),
+    text: text.trim(),
+    mood,
+    category,
+    title: title.trim(),
+    source: source.trim(),
+    date: todayISO(),
+    createdAt: now.toISOString(),
+  });
+  composerMood = '';
+  saveEntries();
+  render();
+}
+
+function deleteEntry(id){
+  entries = entries.filter(e => e.id !== id);
+  saveEntries();
+  render();
+}
+
+function updateEntry(id, text, mood, category, title, source){
+  const e = entries.find(e => e.id === id);
+  if(!e) return;
+  e.text = text.trim();
+  e.mood = mood;
+  e.category = category;
+  e.title = title.trim();
+  e.source = source.trim();
+  saveEntries();
+  render();
+}
+
+function startEdit(id){
+  editingId = id;
+  const e = entries.find(e => e.id === id);
+  composerMood = e ? e.mood : '';
+  activeMoodFilter = composerMood || 'all';
+  render();
+  const ta = document.getElementById('entry-text');
+  if(ta) ta.focus();
+}
+
+function cancelEdit(){
+  editingId = null;
+  composerMood = '';
+  render();
+}
+
+function groupByDay(list){
+  const groups = {};
+  list.forEach(e => {
+    if(!groups[e.date]) groups[e.date] = [];
+    groups[e.date].push(e);
+  });
+  return Object.keys(groups).sort().reverse().map(date => ({
+    date, items: groups[date].sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt))
+  }));
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const today = new Date();
+  const monthShort = today.toLocaleDateString('en-IN', {month:'short'}).toUpperCase();
+
+  let filtered = entries.filter(e =>
+    (activeCategoryFilter === 'all' || e.category === activeCategoryFilter) &&
+    (activeMoodFilter === 'all' || e.mood === activeMoodFilter)
+  );
+  if(searchTerm.trim()){
+    const q = searchTerm.trim().toLowerCase();
+    filtered = filtered.filter(e =>
+      e.text.toLowerCase().includes(q) ||
+      (e.title && e.title.toLowerCase().includes(q)) ||
+      (e.source && e.source.toLowerCase().includes(q))
+    );
+  }
+  const groups = groupByDay(filtered);
+
+  const catChipHtml = ['all', ...CATEGORIES.map(c=>c.id)].map(id => {
+    const label = id === 'all' ? 'All' : CATEGORIES.find(c=>c.id===id).label;
+    return `<button class="chip-filter ${activeCategoryFilter===id?'active':''}" data-catfilter="${id}">${label}</button>`;
+  }).join('');
+
+  const moodChipHtml = ['all', ...MOODS.map(m=>m.id)].map(id => {
+    const label = id === 'all' ? 'All' : MOODS.find(m=>m.id===id).emoji + ' ' + MOODS.find(m=>m.id===id).label;
+    return `<button class="chip-filter ${activeMoodFilter===id?'active':''}" data-moodfilter="${id}">${label}</button>`;
+  }).join('');
+
+  const catOptions = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+  const editingEntry = editingId ? entries.find(e=>e.id===editingId) : null;
+  const currentMoodObj = MOODS.find(m=>m.id===composerMood);
+  const moodHintHtml = currentMoodObj
+    ? `<span class="mood-hint"><span class="em">${currentMoodObj.emoji}</span>${currentMoodObj.label}</span>`
+    : `<span class="mood-hint">no mood selected — pick one below</span>`;
+
+  let bodyHtml = '';
+  if(!loaded){
+    bodyHtml = '<div class="loading">loading your pages…</div>';
+  } else if(groups.length === 0){
+    bodyHtml = `<div class="empty">${entries.length===0 ? "No entries yet. Write today's first page above." : "Nothing matches this filter."}</div>`;
+  } else {
+    bodyHtml = groups.map(g => `
+      <div class="day-group">
+        <div class="day-label">${fmtDayLabel(g.date)}</div>
+        ${g.items.map(e => `
+          <div class="entry">
+            <div class="entry-actions">
+              <button class="edit-btn" data-edit="${e.id}" title="Edit">✎</button>
+              <button class="del-btn" data-del="${e.id}" title="Delete">✕</button>
+            </div>
+            <div class="entry-top">
+              ${e.category ? `<span class="tag ${e.category}">${CATEGORIES.find(c=>c.id===e.category)?.label || e.category}</span>` : ''}
+              ${e.mood ? `<span class="mood-tag" title="${MOODS.find(m=>m.id===e.mood)?.label || ''}">${MOODS.find(m=>m.id===e.mood)?.emoji || ''}</span>` : ''}
+              <span class="entry-time">${fmtTime(e.createdAt)}</span>
+              ${e.source ? `<span class="entry-source">${escapeHtml(e.source)}</span>` : ''}
+            </div>
+            ${e.title ? `<div class="entry-heading">${escapeHtml(e.title)}</div>` : ''}
+            <div class="entry-text">${renderFormatted(e.text)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+
+  const streak = computeStreak();
+  const beadsHtml = (() => {
+    let out = '';
+    for(let i=6;i>=0;i--){
+      const d = new Date(); d.setDate(d.getDate()-i);
+      const iso = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      const has = entries.some(e=>e.date===iso);
+      out += `<span class="bead ${has?'on':''}"></span>`;
+    }
+    return out;
+  })();
+
+  app.innerHTML = `
+    <header>
+      <div class="stamp"><span class="d">${today.getDate()}</span><span class="m">${monthShort}</span></div>
+      <h1>The Daily Thread</h1>
+      <div class="subtitle">a page for however today went</div>
+    </header>
+
+    <div class="streak-line">
+      <span>${streak>0 ? streak + '-day streak' : 'start your streak today'}</span>
+      <span class="beads">${beadsHtml}</span>
+    </div>
+
+    <div class="composer">
+      ${editingId ? `<div class="editing-flag">✎ editing entry</div>` : ''}
+      <input type="text" class="title-input" id="entry-title" placeholder="Give today a title (optional)" value="${editingId ? escapeHtml(editingEntry?.title || '') : ''}">
+      <div class="format-row">
+        <button type="button" class="fmt-btn b" id="fmt-bold" title="Bold">B</button>
+        <button type="button" class="fmt-btn i" id="fmt-italic" title="Italic">I</button>
+        <button type="button" class="fmt-btn h" id="fmt-highlight" title="Highlight">H</button>
+      </div>
+      <textarea id="entry-text" placeholder="Write whatever's on your mind…">${editingId ? escapeHtml(editingEntry?.text || '') : ''}</textarea>
+      <div class="composer-row">
+        ${moodHintHtml}
+        <select id="entry-category">${CATEGORIES.map(c => `<option value="${c.id}" ${editingId && editingEntry?.category===c.id ? 'selected':''}>${c.label}</option>`).join('')}</select>
+        <input type="text" class="source" id="entry-source" placeholder="source (optional) — book, podcast, person…" value="${editingId ? escapeHtml(editingEntry?.source || '') : ''}">
+        ${editingId ? `<button class="cancel-btn" id="cancel-btn">Cancel</button>` : ''}
+        <button class="add-btn" id="add-btn">${editingId ? 'Save changes' : 'Add entry'}</button>
+      </div>
+    </div>
+
+    <div class="toolbar-group">
+      <div class="toolbar-label">Mood — tap to set today's mood, then add your entry</div>
+      <div class="toolbar">${moodChipHtml}</div>
+    </div>
+    <div class="toolbar-group">
+      <div class="toolbar-label">Category</div>
+      <div class="toolbar">${catChipHtml}</div>
+    </div>
+    <div class="search-box"><input type="text" id="search-input" placeholder="Search entries…" value="${escapeHtml(searchTerm)}"></div>
+
+    ${bodyHtml}
+
+    <div class="stats">
+      <span>${entries.length} entr${entries.length===1?'y':'ies'} written${streak>1 ? ' · ' + streak + '-day streak' : ''}</span>
+      <button class="export-btn" id="export-btn">⬇ Export as text</button>
+    </div>
+  `;
+
+  document.getElementById('add-btn').onclick = () => {
+    const text = document.getElementById('entry-text').value;
+    const title = document.getElementById('entry-title').value;
+    const category = document.getElementById('entry-category').value;
+    const source = document.getElementById('entry-source').value;
+    if(!text.trim()) return;
+    if(editingId){
+      updateEntry(editingId, text, composerMood, category, title, source);
+      editingId = null;
+    } else {
+      addEntry(text, composerMood, category, title, source);
+    }
+  };
+
+  const cancelBtn = document.getElementById('cancel-btn');
+  if(cancelBtn) cancelBtn.onclick = cancelEdit;
+
+  document.getElementById('fmt-bold').onclick = () => wrapSelection(document.getElementById('entry-text'), '**', '**');
+  document.getElementById('fmt-italic').onclick = () => wrapSelection(document.getElementById('entry-text'), '*', '*');
+  document.getElementById('fmt-highlight').onclick = () => wrapSelection(document.getElementById('entry-text'), '==', '==');
+
+  document.querySelectorAll('[data-edit]').forEach(btn => {
+    btn.onclick = () => startEdit(btn.dataset.edit);
+  });
+
+  document.getElementById('export-btn').onclick = exportEntries;
+
+  document.getElementById('search-input').oninput = (e) => {
+    searchTerm = e.target.value;
+    render();
+    document.getElementById('search-input').focus();
+    const val = document.getElementById('search-input');
+    val.selectionStart = val.selectionEnd = val.value.length;
+  };
+
+  document.querySelectorAll('[data-catfilter]').forEach(btn => {
+    btn.onclick = () => { activeCategoryFilter = btn.dataset.catfilter; render(); };
+  });
+  document.querySelectorAll('[data-moodfilter]').forEach(btn => {
+    btn.onclick = () => {
+      activeMoodFilter = btn.dataset.moodfilter;
+      composerMood = (activeMoodFilter === 'all') ? '' : activeMoodFilter;
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = () => deleteEntry(btn.dataset.del);
+  });
+}
+
+function computeStreak(){
+  const days = new Set(entries.map(e=>e.date));
+  let streak = 0;
+  let d = new Date();
+  while(true){
+    const iso = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if(days.has(iso)){ streak++; d.setDate(d.getDate()-1); } else break;
+  }
+  return streak;
+}
+
+function plainText(s){
+  return s.replace(/==(.+?)==/g, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/(^|[^*])\*(?!\*)(.+?)\*(?!\*)/g, '$1$2');
+}
+
+function exportEntries(){
+  const groups = groupByDay(entries);
+  let out = 'THE DAILY THREAD — EXPORT\n' + '='.repeat(40) + '\n\n';
+  groups.forEach(g => {
+    out += fmtDayLabel(g.date) + '\n' + '-'.repeat(30) + '\n';
+    g.items.forEach(e => {
+      const cat = CATEGORIES.find(c=>c.id===e.category)?.label || e.category || '';
+      const mood = MOODS.find(m=>m.id===e.mood)?.label || e.mood || '';
+      out += `[${cat}]${mood ? ' (' + mood + ')' : ''}${e.title ? ' — ' + e.title : ''}${e.source ? ' [' + e.source + ']' : ''} (${fmtTime(e.createdAt)})\n`;
+      out += plainText(e.text) + '\n\n';
+    });
+  });
+  const blob = new Blob([out], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'daily-thread-' + todayISO() + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+loadEntries();
+</script>
+</body>
+</html>
